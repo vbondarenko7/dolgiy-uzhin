@@ -89,41 +89,14 @@ test("server-renders the approved version D copy without the waitlist UI", async
   assert.match(html, /За вечер этот цикл повторяется\./);
   assert.doesNotMatch(html, /\[ЗАПОЛНИТЬ(?::[^\]]*)?\]/i);
   assert.doesNotMatch(html, /сообщим дополнительно/i);
-  assert.equal((html.match(/Количество билетов/g) ?? []).length, 2);
-  assert.equal((html.match(/Купить билет/g) ?? []).length, 2);
+  assert.match(html, /Продажа билетов приостановлена/);
+  assert.doesNotMatch(html, /Купить билет|Количество билетов|payform\.ru/);
   assert.match(html, /Подписчикам телеграм-канала —/);
-  assert.match(html, /2 250 ₽/);
-  assert.match(html, /Получить промокод/);
-  assert.doesNotMatch(html, /Купить (?:<!-- -->)?1 билет/);
-  assert.match(html, /href="#ticket"/);
   assert.match(html, /target="_blank"/);
   assert.match(html, /rel="noopener noreferrer"/);
-  assert.match(html, /https:\/\/payform\.ru\/qsccfki\//);
   assert.doesNotMatch(html, /aria-disabled="true"/);
   assert.doesNotMatch(html, /Предварительный список|Оставить контакт/);
   assert.doesNotMatch(html, /Your site is taking shape|react-loading-skeleton/);
-});
-
-test("ticket quantities use fixed Prodamus links", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const page = await readFile(new URL("app/page.tsx", templateRoot), "utf8");
-
-  for (const link of [
-    "qsccfki",
-    "tbcd9NC",
-    "5fcd9OZ",
-    "5fcd9Ph",
-    "5fcd9Pk",
-    "5fcd9Pl",
-  ]) {
-    assert.match(page, new RegExp(`https://payform\\.ru/${link}/`));
-  }
-  assert.match(page, /selectedTicket\.quantity \* 2500/);
-  assert.match(page, /const ticketChannelUrl = "https:\/\/t\.me\/VadimBond7"/);
-  assert.match(page, /Подписчикам телеграм-канала —/);
-  assert.match(page, /Получить промокод/);
-  assert.equal((page.match(/Купить билет/g) ?? []).length, 2);
-  assert.match(page, /trackTelegramClick\("ticket_channel"\)/);
 });
 
 test("Yandex Metrica is prepared with Webvisor and one conversion goal", async () => {

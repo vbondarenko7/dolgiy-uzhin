@@ -1,11 +1,10 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import {
   trackAuthorVideoOpen,
   trackTelegramClick,
-  trackTicketClick,
   trackWhatsAppClick,
 } from "./analytics";
 
@@ -14,14 +13,6 @@ const assetPath = (path: string) => `${basePath}${path}`;
 const telegramUrl = "https://t.me/vad6272";
 const ticketChannelUrl = "https://t.me/VadimBond7";
 const whatsappUrl = "https://wa.me/79032405040";
-const ticketOptions = [
-  { quantity: 1, label: "1 билет", url: "https://payform.ru/qsccfki/" },
-  { quantity: 2, label: "2 билета", url: "https://payform.ru/tbcd9NC/" },
-  { quantity: 3, label: "3 билета", url: "https://payform.ru/5fcd9OZ/" },
-  { quantity: 4, label: "4 билета", url: "https://payform.ru/5fcd9Ph/" },
-  { quantity: 5, label: "5 билетов", url: "https://payform.ru/5fcd9Pk/" },
-  { quantity: 6, label: "6 билетов", url: "https://payform.ru/5fcd9Pl/" },
-];
 
 const formatSteps = [
   {
@@ -154,38 +145,9 @@ function AuthorVideo({ placement }: { placement: string }) {
   );
 }
 
-function TicketQuantityPicker({
-  value,
-  onChange,
-}: {
-  value: number;
-  onChange: (quantity: number) => void;
-}) {
-  return (
-    <div className="ticket-quantity">
-      <span>Количество билетов</span>
-      <div className="ticket-quantity-options" role="group" aria-label="Количество билетов">
-        {ticketOptions.map((option) => (
-          <button
-            key={option.quantity}
-            type="button"
-            aria-label={option.label}
-            aria-pressed={value === option.quantity}
-            onClick={() => onChange(option.quantity)}
-          >
-            {option.quantity}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function Home() {
   const musiciansRef = useRef<HTMLElement>(null);
   const themeRef = useRef<HTMLElement>(null);
-  const [ticketQuantity, setTicketQuantity] = useState(1);
-  const selectedTicket = ticketOptions[ticketQuantity - 1];
 
   useEffect(() => {
     const section = musiciansRef.current;
@@ -668,26 +630,15 @@ export default function Home() {
           <p className="ticket-terms">
             Посадка свободная. Еда и напитки оплачиваются отдельно.
           </p>
-          <div className="ticket-order">
-            <TicketQuantityPicker
-              value={ticketQuantity}
-              onChange={setTicketQuantity}
-            />
-            <p className="ticket-total">
-              <span>Итого</span>
-              <strong>
-                {(selectedTicket.quantity * 2500).toLocaleString("ru-RU")} ₽
-              </strong>
-            </p>
-          </div>
+          <p className="ticket-closed">Продажа билетов приостановлена</p>
           <a
             className="button button-ticket"
-            href={selectedTicket.url}
+            href={telegramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackTicketClick("ticket_card")}
+            onClick={() => trackTelegramClick("ticket_card")}
           >
-            Купить билет
+            Вопросы — в Telegram <span aria-hidden="true">↗</span>
           </a>
         </aside>
       </section>
@@ -749,8 +700,14 @@ export default function Home() {
         <p>
           К этой теме можно вернуться. Но именно в таком составе зал больше не соберётся, и эта музыка не прозвучит снова.
         </p>
-        <a className="button button-primary" href="#ticket">
-          Купить билет
+        <a
+          className="button button-primary"
+          href={telegramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackTelegramClick("final")}
+        >
+          Написать в Telegram <span aria-hidden="true">↗</span>
         </a>
       </section>
 
